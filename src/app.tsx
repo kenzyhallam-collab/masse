@@ -11,12 +11,18 @@ import { ExerciseLibraryPage, ExercisePickerPage } from './features/workouts/Exe
 import { ExerciseDetailPage } from './features/workouts/ExerciseDetail';
 import { ExerciseFormPage } from './features/workouts/ExerciseForm';
 import { SettingsPage } from './features/settings/Settings';
-import { NutritionSoon, WeightSoon } from './features/placeholders';
+import { WeightSoon } from './features/placeholders';
+import { TodayPage } from './features/nutrition/TodayPage';
+import { BatchPage } from './features/nutrition/BatchPage';
+import { SessionPage } from './features/nutrition/SessionPage';
+import { ShoppingPage } from './features/nutrition/ShoppingPage';
+import { RecipePage, RecipesPage } from './features/nutrition/RecipesPage';
+import { PantryPage } from './features/nutrition/PantryPage';
 
 const TABS: { path: string; label: string; icon: () => ComponentChildren; prefixes: string[] }[] = [
   { path: '/', label: 'Accueil', icon: IconHome, prefixes: [] },
   { path: '/seances', label: 'Séances', icon: IconDumbbell, prefixes: ['/seance', '/exercice'] },
-  { path: '/nutrition', label: 'Repas', icon: IconBowl, prefixes: ['/nutrition'] },
+  { path: '/nutrition', label: 'Repas', icon: IconBowl, prefixes: ['/nutrition', '/recette'] },
   { path: '/poids', label: 'Poids', icon: IconScale, prefixes: ['/poids'] },
   { path: '/reglages', label: 'Réglages', icon: IconSettings, prefixes: ['/reglages'] },
 ];
@@ -50,7 +56,15 @@ function route(pathname: string, q: URLSearchParams): ComponentChildren {
   }
   if ((m = match('/exercice/:id/modifier', pathname))) return <ExerciseFormPage id={Number(m.id)} />;
   if ((m = match('/exercice/:id', pathname))) return <ExerciseDetailPage id={Number(m.id)} />;
-  if (pathname === '/nutrition') return <NutritionSoon />;
+  if (pathname === '/nutrition') return <TodayPage />;
+  if (pathname === '/nutrition/batch') return <BatchPage day={q.get('jour') ?? undefined} />;
+  if (pathname === '/nutrition/session') return <SessionPage day={q.get('jour') ?? undefined} />;
+  if (pathname === '/nutrition/courses') return <ShoppingPage day={q.get('jour') ?? undefined} />;
+  if (pathname === '/nutrition/recettes') return <RecipesPage />;
+  if (pathname === '/nutrition/frigo') return <PantryPage />;
+  if ((m = match('/recette/:id', pathname))) {
+    return <RecipePage id={m.id} planDay={q.get('jour') ?? undefined} role={q.get('role') ?? undefined} />;
+  }
   if (pathname === '/poids') return <WeightSoon />;
   if (pathname === '/reglages') return <SettingsPage focus={q.get('section') ?? undefined} />;
   return <HomePage />;

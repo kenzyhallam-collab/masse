@@ -10,7 +10,7 @@ import { toast } from '../../ui/toast';
 import { BodySection, FoodSection, KitchenSection, PeriodSection, TargetsCard } from './ProfileSections';
 import { AI_STATUS } from '../../ai';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 export function SettingsPage({ focus }: { focus?: string }) {
   const p = useProfile();

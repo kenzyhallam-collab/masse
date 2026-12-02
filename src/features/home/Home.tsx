@@ -1,12 +1,17 @@
 import { db, getMeta } from '../../db/db';
 import { useProfile } from '../../db/profile';
 import { useLive } from '../../core/useLive';
-import { capitalize, diffDays, fmtDayLong, toDay, weekStart, addDays } from '../../core/dates';
-import { computeTargets, gainerServing } from '../../core/targets';
+import { capitalize, diffDays, fmtDay, fmtDayLong, toDay, weekStart, addDays, parseDay } from '../../core/dates';
 import { fmtNum } from '../../core/format';
 import { navigate } from '../../core/router';
 import { Loading, Screen } from '../../ui/Screen';
+import { toast } from '../../ui/toast';
 import { getActiveWorkout } from '../workouts/data';
+import { planCovering, togglePlanned } from '../nutrition/data';
+import { thawReminders } from '../nutrition/planner';
+import { RECIPES_BY_ID } from '../nutrition/recipes';
+import { plannedRows, ProgressBars } from '../nutrition/TodayPage';
+import { defaultBatchDay } from '../nutrition/BatchPage';
 import { InstallHelp } from './InstallHelp';
 
 function greeting(): string {
@@ -46,8 +51,19 @@ export function HomePage() {
   const lastBackup = useLive(() => getMeta<string>('lastBackup').then((v) => v ?? null), []);
   const workoutCount = useLive(() => db.workouts.count(), []);
   const creatine = useLive(() => creatineState(today), [today]);
+  const plans = useLive(() => db.plans.toArray(), []);
+  const entries = useLive(() => db.foodLog.where('day').equals(today).toArray(), [today]);
 
-  if (!p || active === undefined || weekCount === undefined || lastBackup === undefined || workoutCount === undefined || !creatine) {
+  if (
+    !p ||
+    active === undefined ||
+    weekCount === undefined ||
+    lastBackup === undefined ||
+    workoutCount === undefined ||
+    !creatine ||
+    !plans ||
+    !entries
+  ) {
     return (
       <Screen title="Masse">
         <Loading />
@@ -55,12 +71,22 @@ export function HomePage() {
     );
   }
 
-  const t = computeTargets(p);
-  const g = gainerServing(p);
   const total = diffDays(p.start, p.end) + 1;
   const dayN = diffDays(p.start, today) + 1;
   const backupDays = lastBackup ? diffDays(toDay(new Date(lastBackup)), today) : null;
   const needBackup = workoutCount > 0 && (backupDays === null || backupDays >= 7);
+
+  const plan = planCovering(plans, today);
+  const rows = plannedRows(plan, today, p);
+  const done = new Set(entries.map((e) => e.planKey).filter(Boolean));
+  const eatenKcal = entries.reduce((s, e) => s + e.kcal, 0);
+  const eatenProt = entries.reduce((s, e) => s + e.prot, 0);
+  const thaw = plan ? thawReminders(plan, today) : [];
+  const nextBatch = defaultBatchDay(p, today);
+  const daysToBatch = diffDays(today, nextBatch);
+  const batchReady = plans.some((x) => x.batchDay === nextBatch);
+  const isEvening = new Date().getHours() >= 17;
+  const showBatchCta = !batchReady && (daysToBatch <= 4 || parseDay(today).getDay() === 0 || today < p.start);
 
   const toggleCreatine = async () => {
     if (creatine.todayDone) await db.meta.delete(creatineKey(today));
@@ -77,8 +103,8 @@ export function HomePage() {
               Début {fmtDayLong(p.start)} · dans <b>{1 - dayN}</b> jour{1 - dayN > 1 ? 's' : ''}
             </div>
             <p class="hint">
-              En attendant : note tes séances pour avoir tes charges de départ. Le planning du premier batch arrive à
-              l'étape 2.
+              En attendant : note tes séances pour avoir tes charges de départ, et prépare le planning de ton premier batch
+              (onglet Repas → Batch).
             </p>
           </>
         ) : dayN > total ? (
@@ -101,24 +127,60 @@ export function HomePage() {
         )}
       </section>
 
-      <section class="card">
-        <span class="label">Objectif du jour</span>
-        <div class="targets-main">
-          <div>
-            <span class="big-number">{fmtNum(t.kcal, 0)}</span> <span class="muted">kcal</span>
-          </div>
-          <div>
-            <b>
-              {t.protMin}–{t.protMax} g
-            </b>{' '}
-            <span class="muted">protéines</span>
-          </div>
+      {thaw.length > 0 && (
+        <section class={`card stack-sm ${isEvening ? 'warn-card' : ''}`}>
+          <b>🧊 Ce soir, sors du congélateur :</b>
+          {thaw.map((m) => (
+            <span key={m.slot} class="small">
+              {RECIPES_BY_ID[m.recipeId].name} ({m.slot === 'dejeuner' ? 'déjeuner' : 'dîner'} de demain), et mets-le au frigo.
+            </span>
+          ))}
+        </section>
+      )}
+
+      <section class="card stack-sm">
+        <div class="row between">
+          <span class="label">Aujourd’hui</span>
+          <button type="button" class="link small" onClick={() => navigate('/nutrition')}>
+            Détail →
+          </button>
         </div>
-        <div class="hint">
-          Dont gainer : {g.kcal} kcal · {g.prot} g de protéines ({p.gainerMoment === 'gouter' ? 'au goûter' : 'le soir'}).
-        </div>
-        <div class="soon">🍽️ Suivi des repas et batch cooking : prochaine étape.</div>
+        <ProgressBars kcal={eatenKcal} prot={eatenProt} p={p} />
+        {rows.map((r) => {
+          const on = done.has(r.key);
+          return (
+            <button
+              key={r.key}
+              type="button"
+              class={`meal-row compact ${on ? 'on' : ''}`}
+              onClick={async () => {
+                const added = await togglePlanned({ day: today, planKey: r.key, label: r.title, kcal: r.kcal, prot: r.prot, kind: r.kind, recipeId: r.recipeId });
+                if (added) toast(`✓ ${r.slot} : ${fmtNum(r.kcal, 0)} kcal`);
+              }}
+            >
+              <span class="check-box" aria-hidden="true">
+                {on ? '✓' : ''}
+              </span>
+              <span class="grow">
+                <span class="muted tiny upper">{r.slot}</span>
+                <span class="block">{r.title}</span>
+              </span>
+              <span class="meal-kcal">
+                <b>{fmtNum(r.kcal, 0)}</b>
+              </span>
+            </button>
+          );
+        })}
+        {!plan && <p class="hint">Pas de planning batch cette semaine : le gainer et tes ajouts comptent quand même.</p>}
       </section>
+
+      {showBatchCta && (
+        <button type="button" class="card resume-card" onClick={() => navigate(`/nutrition/batch?jour=${nextBatch}`)}>
+          <span class="label">Batch du {fmtDay(nextBatch)}</span>
+          <b>Prépare ton planning et ta liste de courses</b>
+          <span class="muted small">Généré automatiquement en 1 clic, dans ton budget.</span>
+        </button>
+      )}
 
       <button type="button" class={`card check-card ${creatine.todayDone ? 'on' : ''}`} onClick={toggleCreatine}>
         <span class="check-box" aria-hidden="true">

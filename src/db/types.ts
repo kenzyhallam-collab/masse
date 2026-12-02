@@ -129,3 +129,66 @@ export interface Meta {
   key: string;
   value: unknown;
 }
+
+// ---------- Nutrition ----------
+
+export type MealSlot = 'dejeuner' | 'diner';
+
+/** Un plat du batch : recette, nombre de boîtes et taille de portion. */
+export interface PlanDish {
+  recipeId: string;
+  role: MealSlot;
+  portions: number;
+  /** taille de portion par rapport à la portion standard (1,6 = 60 % de plus) */
+  factor: number;
+  /** féculent ajouté par boîte (riz, pâtes, semoule crus) pour les grosses portions */
+  extra?: { id: string; grams: number };
+  /** valeurs d'UNE portion (boîte) */
+  kcal: number;
+  prot: number;
+}
+
+export interface PlanMeal {
+  day: string;
+  slot: MealSlot;
+  recipeId: string;
+  storage: 'frigo' | 'congelateur';
+}
+
+export interface PlanExtra {
+  day: string;
+  recipeId: string;
+  kind: 'dessert' | 'collation';
+}
+
+export interface Plan {
+  id?: number;
+  /** jour du batch (dimanche) */
+  batchDay: string;
+  days: number;
+  dishesCount: number;
+  seed: number;
+  createdAt: string;
+  dishes: PlanDish[];
+  meals: PlanMeal[];
+  extras: PlanExtra[];
+  targets: { kcal: number; lunch: number; dinner: number; gainer: number; gap: number };
+  /** cases cochées de la liste de courses */
+  checked: string[];
+  custom: { id: string; label: string }[];
+  /** étapes du batch faites */
+  sessionDone: string[];
+}
+
+export interface FoodEntry {
+  id?: number;
+  day: string;
+  at: string;
+  label: string;
+  kcal: number;
+  prot: number;
+  kind: 'batch' | 'gainer' | 'dessert' | 'collation' | 'recette' | 'autre';
+  recipeId?: string;
+  /** lien avec le planning : « 2026-12-14|dejeuner », « 2026-12-14|gainer »… */
+  planKey?: string;
+}

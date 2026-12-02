@@ -1154,3 +1154,352 @@ input[type='date'].input {
     max-width: 120px;
   }
 }
+
+/* ---------- Repas (étape 2) ---------- */
+.subtabs {
+  margin-top: -2px;
+}
+
+.tiny {
+  font-size: 11px;
+}
+
+.upper {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.right {
+  text-align: right;
+}
+
+.link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent-2);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ok-text {
+  color: var(--ok);
+}
+
+.warn-text {
+  color: var(--warn);
+}
+
+.big-number.mid {
+  font-size: 26px;
+}
+
+.progress.prot > div {
+  background: linear-gradient(90deg, var(--accent), #b48cff);
+}
+
+.meal-row {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.meal-row.compact {
+  padding: 8px 10px;
+}
+
+.meal-row.on {
+  border-color: rgba(61, 220, 151, 0.45);
+  background: rgba(61, 220, 151, 0.07);
+}
+
+.meal-row.on .check-box {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #04140c;
+}
+
+.meal-kcal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-item.static {
+  cursor: default;
+}
+
+.list-item.dim {
+  opacity: 0.55;
+}
+
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+
+.week-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.week-bar-track {
+  width: 100%;
+  height: 70px;
+  background: var(--bg2);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.week-bar-fill {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 8px 8px 0 0;
+  min-height: 2px;
+}
+
+.week-bar-fill.ok {
+  background: var(--ok);
+}
+
+.menu-day {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-day:last-child {
+  border-bottom: 0;
+}
+
+.menu-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.menu-slot {
+  width: 64px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--faint);
+}
+
+.pill.cold {
+  background: rgba(94, 224, 230, 0.12);
+  color: #5ee0e6;
+}
+
+.pill.halal {
+  background: rgba(61, 220, 151, 0.12);
+  color: var(--ok);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--card2);
+  color: var(--muted);
+}
+
+.shop-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.shop-line:last-child {
+  border-bottom: 0;
+}
+
+.shop-main {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.shop-main.static {
+  cursor: default;
+}
+
+.shop-line.on .shop-main .li-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.shop-line.on .check-box {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #04140c;
+}
+
+.shop-price {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.have-btn {
+  padding: 4px 8px;
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.session-head {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.session-step.done {
+  opacity: 0.6;
+}
+
+.session-step.done .check-box {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #04140c;
+}
+
+.ingredients {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ingredients li.have {
+  color: var(--ok);
+}
+
+.steps li {
+  line-height: 1.45;
+}
+
+.advice-info {
+  border-left-color: var(--accent-2);
+}
+
+/* Panneau du bas */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  animation: fade-in 0.15s ease-out;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  max-height: 88dvh;
+  background: var(--bg);
+  border-radius: 20px 20px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  animation: sheet-up 0.2s ease-out;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 6px;
+}
+
+.sheet-head h2 {
+  font-size: 18px;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  padding: 8px 14px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}

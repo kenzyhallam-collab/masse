@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Exercise, Meta, Photo, Profile, Template, WeightEntry, Workout } from './types';
+import type { Exercise, FoodEntry, Meta, Photo, Plan, Profile, Template, WeightEntry, Workout } from './types';
 
 /**
  * Base de données locale (IndexedDB) via Dexie.
@@ -14,6 +14,8 @@ export class MasseDB extends Dexie {
   declare photos: Table<Photo, number>;
   declare weights: Table<WeightEntry, number>;
   declare meta: Table<Meta, string>;
+  declare foodLog: Table<FoodEntry, number>;
+  declare plans: Table<Plan, number>;
 
   constructor() {
     super('masse');
@@ -25,6 +27,11 @@ export class MasseDB extends Dexie {
       photos: '++id, kind, refId',
       weights: '++id, &day',
       meta: 'key',
+    });
+    // Étape 2 : nutrition (journal des repas + plannings du batch)
+    this.version(2).stores({
+      foodLog: '++id, day, planKey',
+      plans: '++id, &batchDay',
     });
   }
 }

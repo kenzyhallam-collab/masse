@@ -28,5 +28,23 @@ export function uid(): string {
 export const plural = (n: number, one: string, many: string) => `${fmtNum(n, 1)} ${n > 1 ? many : one}`;
 
 export function normalizeSearch(s: string): string {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return s
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+
+/** 0,5 → « ½ », 1,5 → « 1 ½ », 0,25 → « ¼ » */
+export function fmtCount(n: number): string {
+  const whole = Math.floor(n + 1e-9);
+  const frac = n - whole;
+  const f = Math.abs(frac - 0.5) < 0.01 ? '½' : Math.abs(frac - 0.25) < 0.01 ? '¼' : Math.abs(frac - 0.75) < 0.01 ? '¾' : '';
+  if (f) return whole ? `${whole} ${f}` : f;
+  return fmtNum(n, 1);
+}
+
+export function fmtEuro(n: number): string {
+  return `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
