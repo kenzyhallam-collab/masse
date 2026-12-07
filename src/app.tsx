@@ -1,8 +1,10 @@
 import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import { useProfile } from './db/profile';
 import { match, splitPath, useRoute } from './core/router';
+import { toDay } from './core/dates';
 import { ToastHost } from './ui/toast';
-import { IconBowl, IconDumbbell, IconHome, IconScale, IconSettings } from './ui/icons';
+import { IconBowl, IconChart, IconDumbbell, IconHome, IconSettings } from './ui/icons';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { HomePage } from './features/home/Home';
 import { WorkoutsHome } from './features/workouts/WorkoutsHome';
@@ -11,7 +13,9 @@ import { ExerciseLibraryPage, ExercisePickerPage } from './features/workouts/Exe
 import { ExerciseDetailPage } from './features/workouts/ExerciseDetail';
 import { ExerciseFormPage } from './features/workouts/ExerciseForm';
 import { SettingsPage } from './features/settings/Settings';
-import { WeightSoon } from './features/placeholders';
+import { MuscuProgressPage } from './features/progress/MuscuProgressPage';
+import { WeightPage } from './features/weight/WeightPage';
+import { runWeeklyCheck } from './features/weight/data';
 import { TodayPage } from './features/nutrition/TodayPage';
 import { BatchPage } from './features/nutrition/BatchPage';
 import { SessionPage } from './features/nutrition/SessionPage';
@@ -23,7 +27,7 @@ const TABS: { path: string; label: string; icon: () => ComponentChildren; prefix
   { path: '/', label: 'Accueil', icon: IconHome, prefixes: [] },
   { path: '/seances', label: 'Séances', icon: IconDumbbell, prefixes: ['/seance', '/exercice'] },
   { path: '/nutrition', label: 'Repas', icon: IconBowl, prefixes: ['/nutrition', '/recette'] },
-  { path: '/poids', label: 'Poids', icon: IconScale, prefixes: ['/poids'] },
+  { path: '/progres', label: 'Progrès', icon: IconChart, prefixes: ['/progres', '/poids'] },
   { path: '/reglages', label: 'Réglages', icon: IconSettings, prefixes: ['/reglages'] },
 ];
 
@@ -65,14 +69,31 @@ function route(pathname: string, q: URLSearchParams): ComponentChildren {
   if ((m = match('/recette/:id', pathname))) {
     return <RecipePage id={m.id} planDay={q.get('jour') ?? undefined} role={q.get('role') ?? undefined} />;
   }
-  if (pathname === '/poids') return <WeightSoon />;
+  if (pathname === '/progres') return <MuscuProgressPage />;
+  if (pathname === '/progres/poids' || pathname === '/poids') return <WeightPage />;
   if (pathname === '/reglages') return <SettingsPage focus={q.get('section') ?? undefined} />;
   return <HomePage />;
+}
+
+/** Quand l'appli revient au premier plan (souvent le lendemain sur iPhone) : on rafraîchit le jour et le bilan du lundi. */
+function useResume() {
+  const [day, setDay] = useState(toDay());
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.hidden) return;
+      void runWeeklyCheck();
+      if (toDay() !== day) setDay(toDay());
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [day]);
+  return day;
 }
 
 export function App() {
   const path = useRoute();
   const profile = useProfile();
+  const day = useResume();
   if (!profile) return <div class="splash">Masse</div>;
   if (!profile.onboarded) {
     return (
@@ -85,7 +106,7 @@ export function App() {
   const [pathname, q] = splitPath(path);
   return (
     <>
-      <div key={path}>{route(pathname, q)}</div>
+      <div key={`${path}|${day}`}>{route(pathname, q)}</div>
       <TabBar path={pathname} />
       <ToastHost />
     </>

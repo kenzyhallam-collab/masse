@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Masse//Rappels//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Masse – congélateur
+BEGIN:VEVENT
+UID:congelateur@masse-appli
+DTSTAMP:20261207T180052Z
+DTSTART:20261216T203000
+DTEND:20261216T203500
+RRULE:FREQ=WEEKLY;BYDAY=WE,TH,FR,SA;UNTIL=20270131T235959
+SUMMARY:🧊 Sors le plat de demain du congélateur
+DESCRIPTION:Mets la boîte au frigo pour qu’elle décongèle doucement. M
+ asse te dit lequel sur l’accueil.
+URL:https://kenzyhallam-collab.github.io/masse/#/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🧊 Sors le plat de demain du congélateur
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

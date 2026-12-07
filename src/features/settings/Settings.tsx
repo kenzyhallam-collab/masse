@@ -7,10 +7,11 @@ import { fmtDay, toDay, relDay } from '../../core/dates';
 import { fmtNum } from '../../core/format';
 import { Loading, Screen } from '../../ui/Screen';
 import { toast } from '../../ui/toast';
-import { BodySection, FoodSection, KitchenSection, PeriodSection, TargetsCard } from './ProfileSections';
+import { BodySection, FoodSection, KitchenSection, PeriodSection, TargetsCard, WeighDaysSection } from './ProfileSections';
+import { CalendarReminders } from '../weight/CalendarReminders';
 import { AI_STATUS } from '../../ai';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 
 export function SettingsPage({ focus }: { focus?: string }) {
   const p = useProfile();
@@ -35,6 +36,8 @@ export function SettingsPage({ focus }: { focus?: string }) {
       <FoodSection p={p} set={set} />
       <KitchenSection p={p} set={set} />
       <PeriodSection p={p} set={set} />
+      <WeighDaysSection p={p} set={set} />
+      <CalendarReminders />
       <BackupSection />
       <AISection />
       <AboutSection />

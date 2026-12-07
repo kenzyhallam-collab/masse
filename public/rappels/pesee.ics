@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Masse//Rappels//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Masse – pesée
+BEGIN:VEVENT
+UID:pesee@masse-appli
+DTSTAMP:20261207T180052Z
+DTSTART:20261207T070000
+DTEND:20261207T070500
+RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR,SU;UNTIL=20270131T235959
+SUMMARY:⚖️ Pesée à jeun (Masse)
+DESCRIPTION:Après les toilettes\, avant de boire ou de manger. Note ton po
+ ids dans l’appli Masse.
+URL:https://kenzyhallam-collab.github.io/masse/#/progres/poids
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⚖️ Pesée à jeun (Masse)
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

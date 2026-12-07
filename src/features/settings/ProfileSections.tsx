@@ -32,7 +32,7 @@ export function BodySection({ p, set }: { p: Profile; set: SetP }) {
           <NumInput value={p.weightKg} onCommit={(v) => inRange(v, 35, 200) && set({ weightKg: v })} />
         </Field>
       </div>
-      <div class="hint">Poids du matin, à jeun. Plus tard, l'appli utilisera ta moyenne de la semaine.</div>
+      <div class="hint">Poids du matin, à jeun. Mis à jour automatiquement chaque lundi avec la moyenne de tes pesées.</div>
       <Field label="Séances de muscu par semaine">
         <Stepper value={p.sessionsPerWeek} min={0} max={7} onChange={(sessionsPerWeek) => set({ sessionsPerWeek })} />
       </Field>
@@ -191,6 +191,39 @@ export function KitchenSection({ p, set }: { p: Profile; set: SetP }) {
           onChange={(freezer) => set({ freezer })}
         />
       </Field>
+    </section>
+  );
+}
+
+const WEEK = [
+  { d: 1, label: 'Lun' },
+  { d: 2, label: 'Mar' },
+  { d: 3, label: 'Mer' },
+  { d: 4, label: 'Jeu' },
+  { d: 5, label: 'Ven' },
+  { d: 6, label: 'Sam' },
+  { d: 0, label: 'Dim' },
+];
+
+export function WeighDaysSection({ p, set }: { p: Profile; set: SetP }) {
+  const toggle = (d: number) => {
+    const next = p.weighDays.includes(d) ? p.weighDays.filter((x) => x !== d) : [...p.weighDays, d];
+    if (next.length) set({ weighDays: next });
+  };
+  return (
+    <section class="card stack-sm">
+      <h2>Jours de pesée</h2>
+      <div class="chips">
+        {WEEK.map((w) => (
+          <button key={w.d} type="button" class={`chip ${p.weighDays.includes(w.d) ? 'on' : ''}`} onClick={() => toggle(w.d)}>
+            {w.label}
+          </button>
+        ))}
+      </div>
+      <p class="hint">
+        Ces matins-là, l’accueil te demande ton poids. 3 à 4 jours par semaine suffisent (il en faut au moins 3 pour la moyenne).
+        {p.weighDays.length < 3 ? ' ⚠️ Choisis au moins 3 jours.' : ''}
+      </p>
     </section>
   );
 }

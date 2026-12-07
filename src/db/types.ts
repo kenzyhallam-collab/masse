@@ -47,6 +47,8 @@ export interface Profile {
   // Période de prise de masse
   start: string;
   end: string;
+  /** jours de pesée (0 = dimanche … 6 = samedi) */
+  weighDays: number[];
   onboarded: boolean;
 }
 
@@ -178,6 +180,37 @@ export interface Plan {
   custom: { id: string; label: string }[];
   /** étapes du batch faites */
   sessionDone: string[];
+}
+
+// ---------- Poids ----------
+
+export type Verdict =
+  | 'depart'
+  | 'premiere-semaine'
+  | 'pas-assez'
+  | 'objectif'
+  | 'a-surveiller'
+  | 'trop-lent'
+  | 'perte'
+  | 'trop-rapide';
+
+/** Bilan d'une semaine de pesées, et ajustement éventuel de l'objectif calorique. */
+export interface Adjustment {
+  id?: number;
+  /** lundi de la semaine évaluée */
+  week: string;
+  at: string;
+  verdict: Verdict;
+  /** changement de l'objectif (kcal/jour) : +150, +200, -150 ou 0 */
+  delta: number;
+  avg: number | null;
+  count: number;
+  /** variation retenue (kg) : sur 1 semaine (trop rapide) ou 2 semaines (trop lent) */
+  change: number | null;
+  kcalBefore: number;
+  kcalAfter: number;
+  text: string;
+  undone?: boolean;
 }
 
 export interface FoodEntry {

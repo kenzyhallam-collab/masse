@@ -28,6 +28,7 @@ export const DEFAULT_PROFILE: Profile = {
   freezer: 'moyen',
   start: '2026-12-13',
   end: '2027-01-31',
+  weighDays: [1, 3, 5, 0],
   onboarded: false,
 };
 

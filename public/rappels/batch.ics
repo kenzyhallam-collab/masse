@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Masse//Rappels//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Masse – courses et batch
+BEGIN:VEVENT
+UID:courses@masse-appli
+DTSTAMP:20261207T180052Z
+DTSTART:20261212T110000
+DTEND:20261212T120000
+RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20270131T235959
+SUMMARY:🛒 Courses du batch (Masse)
+DESCRIPTION:La liste est prête dans Masse : onglet Repas → Courses.
+URL:https://kenzyhallam-collab.github.io/masse/#/nutrition/courses
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🛒 Courses du batch (Masse)
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:batch@masse-appli
+DTSTAMP:20261207T180052Z
+DTSTART:20261213T100000
+DTEND:20261213T123000
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20270131T235959
+SUMMARY:🍳 Batch cooking du dimanche (Masse)
+DESCRIPTION:Ouvre Masse : onglet Repas → Batch → « Le dimanche » pour
+  l’ordre de préparation.
+URL:https://kenzyhallam-collab.github.io/masse/#/nutrition/batch
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🍳 Batch cooking du dimanche (Masse)
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,17 +1,20 @@
-import { db, getMeta } from '../../db/db';
+import { db, getMeta, setMeta } from '../../db/db';
 import { useProfile } from '../../db/profile';
 import { useLive } from '../../core/useLive';
-import { capitalize, diffDays, fmtDay, fmtDayLong, toDay, weekStart, addDays, parseDay } from '../../core/dates';
+import { addDays, capitalize, diffDays, fmtDay, fmtDayLong, fmtDM, parseDay, toDay, weekStart } from '../../core/dates';
 import { fmtNum } from '../../core/format';
 import { navigate } from '../../core/router';
 import { Loading, Screen } from '../../ui/Screen';
 import { toast } from '../../ui/toast';
-import { getActiveWorkout } from '../workouts/data';
 import { planCovering, togglePlanned } from '../nutrition/data';
 import { thawReminders } from '../nutrition/planner';
 import { RECIPES_BY_ID } from '../nutrition/recipes';
 import { plannedRows, ProgressBars } from '../nutrition/TodayPage';
 import { defaultBatchDay } from '../nutrition/BatchPage';
+import { undoAdjustment } from '../weight/data';
+import { VERDICT_LABEL, weighInState, weekStats } from '../weight/logic';
+import { WeighInCard } from '../weight/WeighInCard';
+import { AlertsCard, buildAlerts } from './Alerts';
 import { InstallHelp } from './InstallHelp';
 
 function greeting(): string {
@@ -37,32 +40,29 @@ async function creatineState(today: string) {
 
 export function HomePage() {
   const today = toDay();
+  const yesterday = addDays(today, -1);
   const p = useProfile();
-  const active = useLive(() => getActiveWorkout().then((w) => w ?? null), []);
-  const weekCount = useLive(
-    () =>
-      db.workouts
-        .where('day')
-        .aboveOrEqual(weekStart(today))
-        .filter((w) => w.status === 'done')
-        .count(),
-    [today],
-  );
+  const workouts = useLive(() => db.workouts.toArray(), []);
+  const weights = useLive(() => db.weights.toArray(), []);
   const lastBackup = useLive(() => getMeta<string>('lastBackup').then((v) => v ?? null), []);
-  const workoutCount = useLive(() => db.workouts.count(), []);
   const creatine = useLive(() => creatineState(today), [today]);
   const plans = useLive(() => db.plans.toArray(), []);
   const entries = useLive(() => db.foodLog.where('day').equals(today).toArray(), [today]);
+  const yesterdayFood = useLive(() => db.foodLog.where('day').equals(yesterday).toArray(), [yesterday]);
+  const lastDecision = useLive(async () => (await db.adjustments.orderBy('week').last()) ?? null, []);
+  const seenDecision = useLive(() => getMeta<number>('seenDecision').then((v) => v ?? 0), []);
 
   if (
     !p ||
-    active === undefined ||
-    weekCount === undefined ||
+    !workouts ||
+    !weights ||
     lastBackup === undefined ||
-    workoutCount === undefined ||
     !creatine ||
     !plans ||
-    !entries
+    !entries ||
+    !yesterdayFood ||
+    lastDecision === undefined ||
+    seenDecision === undefined
   ) {
     return (
       <Screen title="Masse">
@@ -71,10 +71,11 @@ export function HomePage() {
     );
   }
 
+  const hour = new Date().getHours();
   const total = diffDays(p.start, p.end) + 1;
   const dayN = diffDays(p.start, today) + 1;
-  const backupDays = lastBackup ? diffDays(toDay(new Date(lastBackup)), today) : null;
-  const needBackup = workoutCount > 0 && (backupDays === null || backupDays >= 7);
+  const active = workouts.find((w) => w.status === 'active');
+  const weekCount = workouts.filter((w) => w.status === 'done' && w.day >= weekStart(today)).length;
 
   const plan = planCovering(plans, today);
   const rows = plannedRows(plan, today, p);
@@ -85,8 +86,23 @@ export function HomePage() {
   const nextBatch = defaultBatchDay(p, today);
   const daysToBatch = diffDays(today, nextBatch);
   const batchReady = plans.some((x) => x.batchDay === nextBatch);
-  const isEvening = new Date().getHours() >= 17;
   const showBatchCta = !batchReady && (daysToBatch <= 4 || parseDay(today).getDay() === 0 || today < p.start);
+
+  const weighState = weighInState(p, today, hour, weights);
+  const thisWeek = weekStats(weights, weekStart(today));
+  const showDecision = lastDecision && lastDecision.id !== seenDecision && diffDays(lastDecision.at.slice(0, 10), today) <= 4;
+  const alerts = buildAlerts({
+    p,
+    today,
+    hour,
+    weights,
+    workouts,
+    plans,
+    yesterdayFood,
+    planYesterday: planCovering(plans, yesterday),
+    nextBatch,
+    lastBackup,
+  }).filter((a) => !(weighState === 'demander' && a.id.startsWith('pesee')) && !(showBatchCta && a.id === 'planning'));
 
   const toggleCreatine = async () => {
     if (creatine.todayDone) await db.meta.delete(creatineKey(today));
@@ -103,8 +119,8 @@ export function HomePage() {
               Début {fmtDayLong(p.start)} · dans <b>{1 - dayN}</b> jour{1 - dayN > 1 ? 's' : ''}
             </div>
             <p class="hint">
-              En attendant : note tes séances pour avoir tes charges de départ, et prépare le planning de ton premier batch
-              (onglet Repas → Batch).
+              Cette semaine est ta semaine de départ : pèse-toi 3-4 matins pour avoir ta moyenne de référence, et prépare le planning
+              de ton premier batch.
             </p>
           </>
         ) : dayN > total ? (
@@ -118,6 +134,7 @@ export function HomePage() {
               <span class="label">Prise de masse</span>
               <span class="muted small">
                 Jour <b>{dayN}</b> / {total}
+                {thisWeek.avg !== null ? ` · ${fmtNum(thisWeek.avg, 1)} kg cette semaine` : ''}
               </span>
             </div>
             <div class="progress">
@@ -127,8 +144,42 @@ export function HomePage() {
         )}
       </section>
 
+      {weighState === 'demander' && <WeighInCard p={p} entries={weights} compact />}
+
+      {showDecision && lastDecision && (
+        <section class={`card stack-sm ${lastDecision.delta ? 'warn-card' : ''}`}>
+          <span class="label">Bilan de la semaine du {fmtDM(lastDecision.week)}</span>
+          <b>
+            {VERDICT_LABEL[lastDecision.verdict].icon} {VERDICT_LABEL[lastDecision.verdict].label}
+          </b>
+          <p class="small">{lastDecision.text}</p>
+          <div class="row wrap">
+            <button type="button" class="btn btn-sm btn-primary" onClick={() => setMeta('seenDecision', lastDecision.id)}>
+              Compris
+            </button>
+            {lastDecision.delta !== 0 && !lastDecision.undone && (
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={async () => {
+                  if (!confirm('Annuler cet ajustement et revenir à l’objectif d’avant ?')) return;
+                  await undoAdjustment(lastDecision.id!);
+                  await setMeta('seenDecision', lastDecision.id);
+                  toast('Ajustement annulé');
+                }}
+              >
+                Annuler l’ajustement
+              </button>
+            )}
+            <button type="button" class="btn btn-sm btn-ghost" onClick={() => navigate('/progres/poids')}>
+              Voir la courbe
+            </button>
+          </div>
+        </section>
+      )}
+
       {thaw.length > 0 && (
-        <section class={`card stack-sm ${isEvening ? 'warn-card' : ''}`}>
+        <section class={`card stack-sm ${hour >= 17 ? 'warn-card' : ''}`}>
           <b>🧊 Ce soir, sors du congélateur :</b>
           {thaw.map((m) => (
             <span key={m.slot} class="small">
@@ -211,20 +262,12 @@ export function HomePage() {
             Démarrer une séance
           </button>
         )}
+        <button type="button" class="link small" onClick={() => navigate('/progres')}>
+          📈 Voir ta progression →
+        </button>
       </section>
 
-      {needBackup && (
-        <section class="card stack warn-card">
-          <b>💾 Pense à sauvegarder</b>
-          <span class="hint">
-            {backupDays === null ? 'Aucune sauvegarde pour l’instant.' : `Dernière sauvegarde il y a ${backupDays} jours.`}{' '}
-            Tes données ne sont que sur ce téléphone.
-          </span>
-          <button type="button" class="btn btn-sm" onClick={() => navigate('/reglages?section=sauvegarde')}>
-            Aller à la sauvegarde
-          </button>
-        </section>
-      )}
+      <AlertsCard alerts={alerts} />
 
       <InstallHelp compact />
     </Screen>

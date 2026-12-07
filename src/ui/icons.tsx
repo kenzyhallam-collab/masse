@@ -46,6 +46,14 @@ export const IconScale = () => (
   </Svg>
 );
 
+export const IconChart = () => (
+  <Svg>
+    <path d="M4 19h16" />
+    <path d="M5 15l4-4 3 3 6-7" />
+    <path d="M15 7h3v3" />
+  </Svg>
+);
+
 export const IconSettings = () => (
   <Svg>
     <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />

@@ -22,9 +22,15 @@ Appli web installable sur téléphone (PWA), 100 % gratuite. Les données resten
 - « Aujourd'hui » : cocher les repas prévus, ajouter une recette ou autre chose, suivi kcal / protéines sur 7 jours.
 - « Mon frigo » : photo du frigo, ingrédients cochés, recettes possibles.
 
-## À venir
+## Étape 3 : progrès, poids et ajustements
 
-- Étape 3 : pesées, moyenne hebdo, ajustements automatiques des calories, alertes.
+- Onglet Progrès → Muscu : force moyenne (1RM estimé, en %), dernière séance vs la précédente, progression
+  exercice par exercice (mini-courbes, records, stagnation), séries par muscle et par semaine, volume par semaine.
+- Onglet Progrès → Poids : pesée du matin, moyenne de la semaine, courbe avec le couloir visé, bilan chaque lundi.
+- Ajustements automatiques expliqués (et annulables) : 1re semaine ignorée ; moins de +0,2 kg en 2 semaines → +150 kcal
+  (+200 si perte) ; plus de +0,5 kg en une semaine → −150 kcal ; 2 semaines d'attente après une hausse.
+- Accueil : pesée demandée les matins choisis, bilan de la semaine, alertes « pour un suivi précis ».
+- Rappels gratuits dans le Calendrier de l'iPhone (fichiers .ics générés par `node scripts/make-ics.mjs`).
 
 ## Pour le développeur
 

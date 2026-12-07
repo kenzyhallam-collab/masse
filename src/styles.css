@@ -1503,3 +1503,216 @@ input[type='date'].input {
 .nowrap {
   white-space: nowrap;
 }
+
+/* ---------- Progrès (étape 3) ---------- */
+.pct.up,
+.pct-badge.up {
+  color: var(--ok);
+}
+
+.pct.down,
+.pct-badge.down {
+  color: var(--danger);
+}
+
+.pct.flat,
+.pct-badge.flat {
+  color: var(--muted);
+}
+
+.big-number.pct {
+  font-size: 40px;
+}
+
+.pct-badge {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.prog-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+
+.spark polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.spark circle {
+  fill: var(--accent);
+}
+
+.spark.good polyline {
+  stroke: var(--ok);
+}
+
+.spark.good circle {
+  fill: var(--ok);
+}
+
+.spark.bad polyline {
+  stroke: var(--danger);
+}
+
+.spark.bad circle {
+  fill: var(--danger);
+}
+
+.tag.gold {
+  background: rgba(255, 209, 102, 0.14);
+  color: var(--record);
+}
+
+.tag.warn {
+  background: rgba(255, 176, 32, 0.12);
+  color: var(--warn);
+}
+
+.muscle-bar {
+  display: grid;
+  grid-template-columns: 64px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.muscle-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.muscle-track {
+  position: relative;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--bg2);
+  overflow: hidden;
+}
+
+.muscle-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(61, 220, 151, 0.14);
+}
+
+.muscle-fill {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 99px;
+  opacity: 0.9;
+}
+
+.muscle-v {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.vol-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+
+.vol-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vol-track {
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vol-fill {
+  width: 100%;
+  min-height: 2px;
+  background: linear-gradient(180deg, var(--accent), rgba(91, 157, 255, 0.5));
+  border-radius: 8px 8px 0 0;
+}
+
+.vol-bar .tiny {
+  white-space: nowrap;
+}
+
+/* Poids */
+.chart-band {
+  fill: rgba(61, 220, 151, 0.13);
+  stroke: rgba(61, 220, 151, 0.35);
+  stroke-width: 1;
+}
+
+.chart-today {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.chart-dot.small {
+  fill: var(--muted);
+  stroke: none;
+}
+
+.week-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.week-row:last-child {
+  border-bottom: 0;
+}
+
+.strike {
+  text-decoration: line-through;
+}
+
+.weigh-input {
+  max-width: 110px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.weigh-card {
+  border-color: rgba(91, 157, 255, 0.45);
+}
+
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.alert-icon {
+  font-size: 18px;
+  flex: none;
+}
+
+a.list-item {
+  text-decoration: none;
+  color: inherit;
+}
